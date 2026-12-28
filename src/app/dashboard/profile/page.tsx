@@ -10,9 +10,7 @@ export default async function ProfilePage() {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select(
-      "full_name, username, avatar_url, phone, bio, role"
-    )
+    .select("full_name, username, avatar_url, phone, bio, role")
     .eq("id", user.id)
     .single();
 
@@ -22,28 +20,27 @@ export default async function ProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-10 text-white">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-8">
-          <p className="text-sm font-semibold tracking-widest text-green-400">
-            CYBERGUARD TECH SCHOOL
-          </p>
+    <div className="mx-auto max-w-5xl space-y-8">
+      <header>
+        <p className="text-xs font-bold tracking-[0.25em] text-emerald-400">
+          ACCOUNT SETTINGS
+        </p>
 
-          <h1 className="mt-3 text-3xl font-bold">
-            My Profile
-          </h1>
+        <h1 className="mt-3 text-3xl font-bold text-white sm:text-4xl">
+          My Profile
+        </h1>
 
-          <p className="mt-2 text-slate-400">
-            Manage your personal information and profile photo.
-          </p>
-        </header>
+        <p className="mt-3 text-sm leading-7 text-slate-400">
+          Manage your personal information, profile picture and
+          student identity at CyberGuard Tech School.
+        </p>
+      </header>
 
-        <ProfileForm
-          userId={user.id}
-          email={user.email ?? ""}
-          profile={profile}
-        />
-      </div>
-    </main>
+      <ProfileForm
+        userId={user.id}
+        email={user.email ?? ""}
+        profile={profile}
+      />
+    </div>
   );
 }
