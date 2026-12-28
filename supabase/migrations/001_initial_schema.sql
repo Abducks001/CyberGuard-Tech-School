@@ -85,3 +85,25 @@ CREATE TRIGGER on_auth_user_created
 AFTER INSERT ON auth.users
 FOR EACH ROW
 EXECUTE FUNCTION public.handle_new_user();
+
+-- ============================================
+-- PROFILE PERMISSIONS AND SECURITY
+-- ============================================
+
+-- Remove broad permissions from regular users
+REVOKE ALL ON TABLE public.profiles FROM anon, authenticated;
+
+-- Allow authenticated users to view profiles,
+-- subject to the Row Level Security policies
+GRANT SELECT ON TABLE public.profiles TO authenticated;
+
+-- Allow users to update only their personal details
+GRANT UPDATE (
+    full_name,
+    username,
+    avatar_url,
+    phone,
+    bio
+)
+ON TABLE public.profiles
+TO authenticated;

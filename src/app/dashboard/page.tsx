@@ -19,6 +19,11 @@ export default async function DashboardPage() {
           <p className="mt-2 text-slate-400">
             Welcome to your cybersecurity learning space.
           </p>
+          <div className="mt-5">
+             <a href="/dashboard/profile" className="inline-flex items-center rounded-lg bg-green-500 px-5 py-3 font-semibold text-slate-950 transition hover:bg-green-400">
+            Manage My Profile →
+             </a>
+          </div>
         </header>
 
         <section className="mt-8 rounded-xl border border-slate-800 bg-slate-900 p-6">
