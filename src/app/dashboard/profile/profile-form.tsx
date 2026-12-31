@@ -1,7 +1,7 @@
 
 "use client";
-
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Camera, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -40,6 +40,14 @@ export default function ProfileForm({
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
+  useEffect(() => {
+    return () => {
+     if (previewUrl) {
+         URL.revokeObjectURL(previewUrl);
+         }
+     };
+    }, [previewUrl]);
+
   const initials =
     fullName
       .trim()
@@ -48,31 +56,31 @@ export default function ProfileForm({
       .map((part) => part[0]?.toUpperCase() ?? "")
       .join("") || "CG";
 
-  function handleFileChange(file?: File) {
-    if (!file) return;
+function handleFileChange(file?: File) {
+  if (!file) return;
 
-    setErrorMessage("");
-    setMessage("");
+  setErrorMessage("");
+  setMessage("");
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ];
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
-    if (!allowedTypes.includes(file.type)) {
-      setErrorMessage("Choose a JPEG, PNG or WebP image.");
-      return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-      setErrorMessage("Your image must be 2 MB or smaller.");
-      return;
-    }
-
-    setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+  if (!allowedTypes.includes(file.type)) {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setErrorMessage("Choose a JPEG, PNG or WebP image.");
+    return;
   }
+
+  if (file.size > 2 * 1024 * 1024) {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setErrorMessage("Your image must be 2 MB or smaller.");
+    return;
+  }
+
+  setSelectedFile(file);
+  setPreviewUrl(URL.createObjectURL(file));
+}
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>
@@ -134,6 +142,7 @@ export default function ProfileForm({
       setSelectedFile(null);
       setMessage("Your profile has been updated successfully.");
       router.refresh();
+
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -147,21 +156,20 @@ export default function ProfileForm({
   }
 
   const currentAvatar = previewUrl || avatarUrl;
-
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
         <div className="flex flex-col items-center gap-5 sm:flex-row">
           <div className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-slate-700 bg-green-950 text-3xl font-bold text-green-400">
-            {currentAvatar ? (
-              <img
-                src={currentAvatar}
-                alt="Profile picture"
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              initials
-            )}
+{currentAvatar ? (
+  <img
+    src={currentAvatar}
+    alt="Profile picture"
+    className="h-full w-full object-cover"
+  />
+) : (
+  <UserRound size={42} strokeWidth={1.5} className="text-emerald-400" />
+)}
           </div>
 
           <div className="text-center sm:text-left">
@@ -177,13 +185,14 @@ export default function ProfileForm({
               {profile.role.replaceAll("_", " ")}
             </p>
 
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="mt-4 rounded-lg border border-green-500/40 px-4 py-2 text-sm font-medium text-green-400 transition hover:bg-green-500/10"
-            >
-              Choose profile photo
-            </button>
+ <button
+  type="button"
+  onClick={() => fileInputRef.current?.click()}
+  className="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-2.5 text-sm font-semibold text-emerald-400 transition hover:border-emerald-400/60 hover:bg-emerald-500/10"
+>
+  <Camera size={16} />
+  Change profile photo
+</button>
 
             <p className="mt-2 text-xs text-slate-500">
               JPEG, PNG or WebP · Maximum 2 MB
@@ -204,7 +213,7 @@ export default function ProfileForm({
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
+        className="space-y-7 rounded-2xl border border-white/10 bg-[#0b100e] p-5 shadow-xl sm:p-8"
       >
         <div>
           <h2 className="text-xl font-semibold">
@@ -227,7 +236,7 @@ export default function ProfileForm({
               maxLength={100}
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-green-500"
+             className="w-full rounded-xl border border-white/10 bg-[#070b09] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
               placeholder="Enter your full name"
             />
           </div>
@@ -288,7 +297,7 @@ export default function ProfileForm({
             maxLength={500}
             value={bio}
             onChange={(event) => setBio(event.target.value)}
-            className="w-full resize-y rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-green-500"
+            className="w-full resize-y rounded-xl border border-white/10 bg-[#070b09] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
             placeholder="Tell us about your cybersecurity interests and learning goals..."
           />
 
@@ -312,7 +321,7 @@ export default function ProfileForm({
         <button
           type="submit"
           disabled={saving || uploading}
-          className="w-full rounded-lg bg-green-500 px-5 py-3 font-semibold text-slate-950 transition hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+          className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-bold text-[#07100b] transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           {uploading
             ? "Uploading photo..."
