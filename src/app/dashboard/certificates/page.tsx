@@ -1,4 +1,4 @@
-
+import CertificateDownloadButton from "@/components/dashboard/certificate-download-button";
 import Link from "next/link";
 import {
   Award,
@@ -13,6 +13,11 @@ import { createClient } from "@/lib/supabase/server";
 export default async function CertificatesPage() {
   const user = await requireAuthenticatedUser();
   const supabase = await createClient();
+  const { data: profile } = await supabase
+  .from("profiles")
+  .select("full_name")
+  .eq("id", user.id)
+  .single();
 
   const { data: certificates, error } = await supabase
     .from("certificates")
@@ -149,6 +154,13 @@ export default async function CertificatesPage() {
                     <ShieldCheck size={17} />
                     Verify Certificate
                   </Link>
+                  <CertificateDownloadButton
+                    studentName={profile?.full_name ?? "CyberGuard Student"}
+                    courseTitle={course?.title ?? "Completed Course"}
+                    certificateNumber={certificate.certificate_number}
+                    verificationCode={certificate.verification_code}
+                    issuedAt={certificate.issued_at}
+                  />
                 </div>
               </article>
             );
