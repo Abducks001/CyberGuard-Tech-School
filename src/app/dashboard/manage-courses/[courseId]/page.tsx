@@ -8,10 +8,12 @@ import {
   Clock3,
   Video,
   FileText,
+  Pencil,
 } from "lucide-react";
 
 import { requireStaffRole } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
+import DeleteLessonButton from "./delete-lesson-button";
 
 type PageProps = {
   params: Promise<{
@@ -187,7 +189,20 @@ export default async function CourseLessonsPage({
                       )}
                     </div>
                   </div>
-                </div>
+                               </div>
+
+                <Link
+                  href={`/dashboard/manage-courses/${courseId}/lessons/${lesson.id}/edit`}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/30 hover:bg-emerald-500/10 hover:text-emerald-400"
+                >
+                  <Pencil size={15} />
+                  Edit Lesson
+                </Link>
+                <DeleteLessonButton
+                  lessonId={lesson.id}
+                  courseId={courseId}
+                  lessonTitle={lesson.title}
+                />
               </div>
             </article>
           ))}
