@@ -59,18 +59,35 @@ export default function Sidebar({
     "teaching_assistant",
   ];
 
-  const navigation = [
-    ...studentNavigation,
-    ...(staffRoles.includes(role)
-      ? [
-          {
-            name: "Manage Assignments",
-            href: "/dashboard/manage-assignments",
-            icon: ClipboardList,
-          },
-        ]
-      : []),
-  ];
+
+const canManageCourses = [
+  "super_admin",
+  "admin",
+  "instructor",
+].includes(role);
+
+const navigation = [
+  ...studentNavigation,
+  ...(canManageCourses
+    ? [
+        {
+          name: "Manage Courses",
+          href: "/dashboard/manage-courses",
+          icon: BookOpen,
+        },
+      ]
+    : []),
+  ...(staffRoles.includes(role)
+    ? [
+        {
+          name: "Manage Assignments",
+          href: "/dashboard/manage-assignments",
+          icon: ClipboardList,
+        },
+      ]
+    : []),
+];
+
 
   const initials =
     fullName
