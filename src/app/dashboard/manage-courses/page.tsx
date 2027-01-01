@@ -158,10 +158,13 @@ export default async function ManageCoursesPage() {
               </div>
 
               <div className="mt-5 border-t border-white/10 pt-4">
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500">
-                  <Pencil size={15} />
-                  Course editing coming next
-                </span>
+                <Link
+                href={`/dashboard/manage-courses/${course.id}`}
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-400 transition hover:bg-emerald-500/20"
+                >
+                <Pencil size={15} />
+                 Manage Lessons
+               </Link>
               </div>
             </article>
           ))}
