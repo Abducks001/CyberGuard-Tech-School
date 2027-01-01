@@ -17,31 +17,37 @@ const learningAreas = [
     title: "My Courses",
     description: "Access your cybersecurity courses and lessons.",
     icon: BookOpen,
+    href: "/dashboard/courses",
   },
   {
     title: "Cyber Labs",
     description: "Build practical skills in safe learning environments.",
     icon: ShieldCheck,
+    href: null,
   },
   {
     title: "Assignments",
     description: "View tasks and submit your completed work.",
     icon: ClipboardList,
+    href: "/dashboard/assignments",
   },
   {
     title: "Community",
     description: "Connect and learn with other students.",
     icon: Users,
+    href: null,
   },
   {
     title: "Certificates",
     description: "Access certificates you earn.",
     icon: Award,
+    href: "/dashboard/certificates",
   },
   {
     title: "Resources",
     description: "Find your learning materials and resources.",
     icon: FolderOpen,
+    href: null,
   },
 ];
 
@@ -102,31 +108,45 @@ export default async function DashboardPage() {
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {learningAreas.map((area) => {
-            const Icon = area.icon;
+  const Icon = area.icon;
 
-            return (
-              <article
-                key={area.title}
-                className="rounded-2xl border border-white/10 bg-[#101713] p-6 transition hover:border-emerald-500/30"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
-                  <Icon size={21} />
-                </div>
+  const cardContent = (
+    <>
+      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+        <Icon size={21} />
+      </div>
 
-                <h3 className="mt-5 font-semibold text-white">
-                  {area.title}
-                </h3>
+      <h3 className="mt-5 font-semibold text-white">
+        {area.title}
+      </h3>
 
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  {area.description}
-                </p>
+      <p className="mt-2 text-sm leading-6 text-slate-500">
+        {area.description}
+      </p>
 
-                <p className="mt-5 text-xs font-medium text-slate-600">
-                  Learning area
-                </p>
-              </article>
-            );
-          })}
+      <p className="mt-5 text-xs font-medium text-slate-600">
+        {area.href ? "Open learning area →" : "Coming soon"}
+      </p>
+    </>
+  );
+
+  return area.href ? (
+    <Link
+      key={area.title}
+      href={area.href}
+      className="block rounded-2xl border border-white/10 bg-[#101713] p-6 transition hover:border-emerald-500/30 hover:bg-[#142019]"
+    >
+      {cardContent}
+    </Link>
+  ) : (
+    <article
+      key={area.title}
+      className="rounded-2xl border border-white/10 bg-[#101713] p-6 opacity-75"
+    >
+      {cardContent}
+    </article>
+  );
+})}
         </div>
       </section>
 
