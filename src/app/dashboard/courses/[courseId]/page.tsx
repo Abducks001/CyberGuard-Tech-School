@@ -106,6 +106,10 @@ export default async function CourseDetailsPage({
     completedIds.has(lesson.id)
   ).length;
 
+  const nextLessonId = (lessons ?? []).find(
+    (lesson) => !completedIds.has(lesson.id)
+  )?.id;
+
   const totalLessons = lessons?.length ?? 0;
 
   const percentage =
@@ -156,6 +160,22 @@ export default async function CourseDetailsPage({
         </div>
       </header>
 
+            {totalLessons > 0 && completedCount === totalLessons && (
+        <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 size={28} className="text-emerald-400" />
+            <div>
+              <h2 className="font-bold text-white">
+                Congratulations! Course completed.
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                You have successfully completed all lessons in this course.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="rounded-2xl border border-white/10 bg-[#0b100e] p-6">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-white">Your learning progress</h2>
@@ -195,6 +215,7 @@ export default async function CourseDetailsPage({
           <div className="space-y-3">
             {lessons?.map((lesson) => {
               const completed = completedIds.has(lesson.id);
+              const isNextLesson = lesson.id === nextLessonId;
 
               return (
                 <Link
@@ -208,7 +229,12 @@ export default async function CourseDetailsPage({
 
                   <div className="min-w-0 flex-1">
                     <h3 className="text-sm font-semibold text-white">
-                      {lesson.title}
+                       {lesson.title}
+                       {isNextLesson && (
+                       <span className="ml-2 rounded-full bg-emerald-500/10 px-2 py-1 text-[10px] font-bold text-emerald-400">
+                        CONTINUE LEARNING
+                       </span>
+                        )}
                     </h3>
                     {lesson.description && (
                       <p className="mt-1 line-clamp-2 text-xs text-slate-400">

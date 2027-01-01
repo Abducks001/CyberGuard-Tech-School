@@ -47,6 +47,29 @@ export default async function LessonPage({
 
   if (!lesson) notFound();
 
+  const { data: lessons, error: lessonsError } = await supabase
+    .from("lessons")
+    .select("id, title, position")
+    .eq("course_id", courseId)
+    .order("position", { ascending: true });
+
+  if (lessonsError) {
+    console.error("Lesson navigation retrieval failed:", lessonsError);
+    return <p className="text-red-400">Unable to load lesson navigation.</p>;
+  }
+
+  const currentIndex = (lessons ?? []).findIndex(
+    (item) => item.id === lessonId
+  );
+
+  const previousLesson =
+    currentIndex > 0 ? lessons?.[currentIndex - 1] : null;
+
+  const nextLesson =
+    currentIndex >= 0 && currentIndex < (lessons?.length ?? 0) - 1
+      ? lessons?.[currentIndex + 1]
+      : null;
+
   const { data: progress } = await supabase
     .from("lesson_progress")
     .select("completed")
@@ -147,6 +170,33 @@ export default async function LessonPage({
           initialCompleted={progress?.completed ?? false}
         />
       </section>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {previousLesson ? (
+          <Link
+            href={`/dashboard/courses/${courseId}/lessons/${previousLesson.id}`}
+            className="rounded-xl border border-white/10 bg-[#0b100e] px-5 py-3 text-center text-sm font-semibold text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-400"
+          >
+            ← Previous lesson
+          </Link>
+        ) : (
+          <span className="text-sm text-slate-500">
+            This is the first lesson.
+          </span>
+        )}
+
+        {nextLesson ? (
+          <Link
+            href={`/dashboard/courses/${courseId}/lessons/${nextLesson.id}`}
+            className="rounded-xl bg-emerald-500 px-5 py-3 text-center text-sm font-semibold text-black transition hover:bg-emerald-400"
+          >
+            Next lesson →
+          </Link>
+        ) : (
+          <span className="text-sm font-semibold text-emerald-400">
+            🎉 You have reached the final lesson!
+          </span>
+        )}
+      </div>
     </div>
   );
 }
