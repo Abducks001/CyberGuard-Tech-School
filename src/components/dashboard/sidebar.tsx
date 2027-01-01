@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+
 import {
   LayoutDashboard,
   BookOpen,
@@ -21,7 +22,14 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-const navigation = [
+type SidebarProps = {
+  fullName: string;
+  email: string;
+  avatarUrl: string | null;
+  role: string;
+};
+
+const studentNavigation = [
   { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { name: "My Courses", href: "/dashboard/courses", icon: BookOpen },
   { name: "Cyber Labs", href: "/dashboard/labs", icon: ShieldCheck },
@@ -32,21 +40,37 @@ const navigation = [
   { name: "Resources", href: "/dashboard/resources", icon: FolderOpen },
 ];
 
-type SidebarProps = {
-  fullName: string;
-  email: string;
-  avatarUrl: string | null;
-};
-
 export default function Sidebar({
   fullName,
   email,
   avatarUrl,
+  role,
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+
+  const staffRoles = [
+    "super_admin",
+    "admin",
+    "instructor",
+    "teaching_assistant",
+  ];
+
+  const navigation = [
+    ...studentNavigation,
+    ...(staffRoles.includes(role)
+      ? [
+          {
+            name: "Manage Assignments",
+            href: "/dashboard/manage-assignments",
+            icon: ClipboardList,
+          },
+        ]
+      : []),
+  ];
 
   const initials =
     fullName
@@ -108,7 +132,10 @@ export default function Sidebar({
         }`}
       >
         <div className="flex h-20 items-center border-b border-white/10 px-7">
-          <Link href="/dashboard" className="text-xl font-extrabold tracking-wide text-white">
+          <Link
+            href="/dashboard"
+            className="text-xl font-extrabold tracking-wide text-white"
+          >
             CYBERGUARD<span className="text-emerald-400">.</span>
             <span className="mt-1 block text-[10px] font-medium tracking-[0.25em] text-slate-500">
               TECH SCHOOL
@@ -124,6 +151,7 @@ export default function Sidebar({
           <nav className="space-y-1">
             {navigation.map((item) => {
               const Icon = item.icon;
+
               const active =
                 item.href === "/dashboard"
                   ? pathname === item.href
@@ -186,9 +214,7 @@ export default function Sidebar({
               <p className="truncate text-sm font-semibold text-white">
                 {fullName}
               </p>
-              <p className="truncate text-xs text-slate-500">
-                {email}
-              </p>
+              <p className="truncate text-xs text-slate-500">{email}</p>
             </div>
           </div>
 

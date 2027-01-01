@@ -1,3 +1,4 @@
+
 import { requireAuthenticatedUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import Sidebar from "@/components/dashboard/sidebar";
@@ -12,7 +13,7 @@ export default async function DashboardLayout({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, avatar_url")
+    .select("full_name, avatar_url, role")
     .eq("id", user.id)
     .single();
 
@@ -27,6 +28,7 @@ export default async function DashboardLayout({
         fullName={fullName}
         email={user.email ?? ""}
         avatarUrl={profile?.avatar_url ?? null}
+        role={profile?.role ?? "student"}
       />
 
       <main className="min-h-screen pt-16 lg:pl-72 lg:pt-0">

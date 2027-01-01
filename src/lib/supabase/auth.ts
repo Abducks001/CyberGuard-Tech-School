@@ -26,3 +26,23 @@ export async function requireAuthenticatedUser() {
 
   return user;
 }
+
+export async function requireStaffRole(
+  allowedRoles: string[]
+) {
+  const user = await requireAuthenticatedUser();
+  const supabase = await createClient();
+
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (error || !profile || !allowedRoles.includes(profile.role)) {
+    redirect("/dashboard");
+  }
+
+  return { user, role: profile.role };
+}
+
